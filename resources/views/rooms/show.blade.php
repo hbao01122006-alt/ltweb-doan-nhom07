@@ -76,6 +76,7 @@
         <strong class="stay-availability {{ $conTrong ? 'stay-available' : 'stay-unavailable' }}" data-room-availability role="status">{{ $conTrong ? 'Còn trống' : 'Phòng không khả dụng' }}</strong>
       </div>
       @auth
+        @if(auth()->user()->vai_tro === 'khach_hang')
         <form method="POST" action="{{ route('bookings.store') }}" id="booking-form" class="mt-3">
           @csrf
           <input type="hidden" name="phong_id" value="{{ $phong->id }}">
@@ -118,6 +119,9 @@
           <button type="submit" class="btn btn-success w-100" @disabled(!$conTrong)>Xác nhận đặt phòng</button>
           <p class="small text-muted mt-2 mb-0">Đơn chưa cọc sau {{ config('homestay.het_han_coc_phut') }} phút sẽ tự hủy.</p>
         </form>
+        @else
+          <p class="alert alert-info mt-3">Chỉ tài khoản khách hàng mới được đặt phòng.</p>
+        @endif
         <form method="POST" action="{{ route('saved.update', $phong) }}" class="mt-3" data-save-room>
           @csrf
           <input type="hidden" name="luu" value="{{ $daLuu ? 0 : 1 }}">
