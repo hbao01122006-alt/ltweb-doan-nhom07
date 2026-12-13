@@ -59,3 +59,13 @@ Video demo: Chưa cập nhật.
 
 Laravel 10 đã hết hỗ trợ bảo mật, cần đánh giá nâng cấp.
 Không commit .env, vendor, khóa API và QR cá nhân.
+
+## Cap nhat bao mat - 13/12/2026
+
+- Cap nhat xu ly AJAX cho thong bao ho tro.
+- Cap nhat phien ban JavaScript cua giao dien chung.
+- Khong commit .env, vendor, QR ca nhan, log va khoa VNPay.
+- Cai dat thu vien bang composer install.
+- Cau hinh thong tin thanh toan rieng tren hosting.
+- Can kiem thu PHP 8.1 va MySQL truoc khi trien khai.
+- Chua xac nhan giao dich VNPay/IPN thuc te.

@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap.min.css') }}">
   <link rel="stylesheet" href="{{ asset('css/stay.css') }}">
   <link rel="stylesheet" href="{{ asset('css/stay-extras.css') }}">
-  <link rel="stylesheet" href="{{ asset('css/operations.css').'?v=final20261213' }}">
+  <link rel="stylesheet" href="{{ asset('css/operations.css').'?v=depositfix20261213' }}">
   @stack('styles')
 </head>
 @php($adminLayout = request()->routeIs('admin.*') && auth()->check() && auth()->user()->vai_tro === 'quan_tri')
@@ -76,7 +76,7 @@
 <script src="{{ asset('js/stay-dates.js') }}"></script>
 <script src="{{ asset('js/site-actions.js') }}"></script>
 <script src="{{ asset('js/stay-extras.js') }}"></script>
-<script src="{{ asset('js/operations.js').'?v=final20261213' }}"></script>
+<script src="{{ asset('js/operations.js').'?v=depositfix20261213' }}"></script>
 @stack('scripts')
 </body>
 </html>

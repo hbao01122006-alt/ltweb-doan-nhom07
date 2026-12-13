@@ -9,6 +9,9 @@ class WebHeaders
 {
     public function handle(Request $request, Closure $next)
     {
+        if ($request->routeIs('support.notifications', 'admin.support.notifications')) {
+            $request->headers->set('X-Requested-With', 'XMLHttpRequest');
+        }
         $nonce = base64_encode(random_bytes(18));
         $request->attributes->set('csp_nonce', $nonce);
         $response = $next($request);
