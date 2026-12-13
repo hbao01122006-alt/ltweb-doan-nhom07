@@ -71,3 +71,69 @@ DELETE {{goc}}/api/gio-hang.php
 POST {{goc}}/api/san-pham.php
 Cookie: PHPSESSID={{sid}}
 X-CSRF-Token: {{csrf}}
+
+
+### Biến môi trường kiểm thử (VS Code REST Client)
+@baseUrl = http://127.0.0.1:8000/api/v1
+@token = {{login.response.body.token}}
+
+### 0. Đăng nhập lấy token Sanctum (chạy request này trước)
+# @name login
+POST {{baseUrl}}/dang-nhap
+Accept: application/json
+Content-Type: application/json
+
+{
+  "email": "khach1@homestay.test",
+  "password": "MatKhau@123"
+}
+
+### 1. Tìm danh sách phòng trống theo khoảng ngày, số khách và tiện nghi
+GET {{baseUrl}}/phong?ngay_nhan=2026-12-10&ngay_tra=2026-12-13&so_khach=2&khu_vuc=Hội An
+Accept: application/json
+
+### 2. Xem chi tiết phòng và bảng giá từng đêm (DatePeriod)
+GET {{baseUrl}}/phong/1?ngay_nhan=2026-12-23&ngay_tra=2026-12-26
+Accept: application/json
+
+### 3. Tạo đơn đặt phòng mới (kiểm tra khóa dòng FOR UPDATE & cọc 30%)
+POST {{baseUrl}}/dat-phong
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "phong_id": 1,
+  "ngay_nhan": "2026-12-15",
+  "ngay_tra": "2026-12-18",
+  "so_khach": 2,
+  "ma_giam_gia": "DAINGAY10",
+  "phuong_thuc_coc": "vnpay_qr",
+  "ghi_chu": "Nhận phòng lúc 14:30"
+}
+
+### 4. Thử đặt phòng trùng khoảng ngày (kỳ vọng trả về HTTP 409 Conflict)
+POST {{baseUrl}}/dat-phong
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "phong_id": 1,
+  "ngay_nhan": "2026-12-16",
+  "ngay_tra": "2026-12-19",
+  "so_khach": 2
+}
+
+### 5. Kiểm tra ràng buộc vượt quá 30 đêm (kỳ vọng trả về HTTP 422 Unprocessable Entity)
+POST {{baseUrl}}/dat-phong
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "phong_id": 2,
+  "ngay_nhan": "2026-12-10",
+  "ngay_tra": "2027-01-20",
+  "so_khach": 2
+}
