@@ -1,0 +1,38 @@
+<?php
+
+// AI-generated design references for the 32 sample rooms, not property photographs.
+// Uploaded room images always take priority.
+return [
+    'HS01' => 'studio-compact.webp',
+    'HS02' => 'bungalow-canopy.webp',
+    'HS03' => 'villa-garden.webp',
+    'HS04' => 'family-three-beds.webp',
+    'HS05' => 'studio-kitchen.webp',
+    'HS06' => 'garden-double.webp',
+    'HS07' => 'twin-double.webp',
+    'HS08' => 'family-three-beds.webp',
+    'HS09' => 'studio-compact.webp',
+    'HS10' => 'bungalow-canopy.webp',
+    'HS11' => 'villa-suite.webp',
+    'HS12' => 'family-three-beds.webp',
+    'HS13' => 'studio-kitchen.webp',
+    'HS14' => 'garden-double.webp',
+    'HS15' => 'villa-suite.webp',
+    'HS16' => 'family-three-beds.webp',
+    'HS17' => 'heritage-double.webp',
+    'HS18' => 'bungalow-canopy.webp',
+    'HS19' => 'villa-garden.webp',
+    'HS20' => 'family-three-beds.webp',
+    'HS21' => 'coastal-double.webp',
+    'HS22' => 'garden-double.webp',
+    'HS23' => 'twin-double.webp',
+    'HS24' => 'family-three-beds.webp',
+    'HS25' => 'studio-compact.webp',
+    'HS26' => 'bungalow-canopy.webp',
+    'HS27' => 'villa-suite.webp',
+    'HS28' => 'family-three-beds.webp',
+    'HS29' => 'studio-kitchen.webp',
+    'HS30' => 'heritage-double.webp',
+    'HS31' => 'villa-garden.webp',
+    'HS32' => 'family-three-beds.webp',
+];
