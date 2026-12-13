@@ -1,83 +1,14 @@
-# api.http - bộ request kiểm thử API (VS Code, extension REST Client): bấm "Send Request" từ trên xuống.
-# Dùng PHPSESSID và CSRF của CÙNG một phiên khi test POST/GET giỏ hàng. Không lưu giá trị thật vào Git.
-@goc = http://localhost:8000
-# GET trang de lay PHPSESSID va input hidden csrf, dan gia tri vao bien KHI CHAY.
-@sid = DIEN_PHPSESSID_CUA_CUNG_PHIEN
-@csrf = DIEN_MA_CSRF_CUA_CUNG_PHIEN
-
-### 1. Tìm kiếm -> 200 {"du_lieu": [...]}
-GET {{goc}}/api/san-pham.php?q=ga
-
-### 2. Tìm kiếm có dấu nháy -> 200
-GET {{goc}}/api/san-pham.php?q=Levi's
-
-### 3. Một món -> 200
-GET {{goc}}/api/san-pham.php?id=1
-
-### 4. Món không có -> 404 {"loi": "..."}
-GET {{goc}}/api/san-pham.php?id=999999
-
-### 5. id sai kiểu -> 400
-GET {{goc}}/api/san-pham.php?id=abc
-
-### 6. Thêm vào giỏ -> 200 {"so_mon": 2}
-POST {{goc}}/api/gio-hang.php
-Cookie: PHPSESSID={{sid}}
-Content-Type: application/json
-X-CSRF-Token: {{csrf}}
-
-{"id": 1, "sl": 2}
-
-### 7. Xem giỏ -> 200
-GET {{goc}}/api/gio-hang.php
-Cookie: PHPSESSID={{sid}}
-
-### 8. Thân không phải JSON -> 400
-POST {{goc}}/api/gio-hang.php
-Cookie: PHPSESSID={{sid}}
-Content-Type: application/json
-X-CSRF-Token: {{csrf}}
-
-{id: 1}
-
-### 9. Số lượng âm -> 422
-POST {{goc}}/api/gio-hang.php
-Cookie: PHPSESSID={{sid}}
-Content-Type: application/json
-X-CSRF-Token: {{csrf}}
-
-{"id": 1, "sl": -3}
-
-### 10. Món không có -> 404
-POST {{goc}}/api/gio-hang.php
-Cookie: PHPSESSID={{sid}}
-Content-Type: application/json
-X-CSRF-Token: {{csrf}}
-
-{"id": 999999, "sl": 1}
-
-### 11. Vượt tồn kho (món 10 hết hàng) -> 422
-POST {{goc}}/api/gio-hang.php
-Cookie: PHPSESSID={{sid}}
-Content-Type: application/json
-X-CSRF-Token: {{csrf}}
-
-{"id": 10, "sl": 1}
-
-### 12. Sai phương thức -> 405, header Allow: GET, POST
-DELETE {{goc}}/api/gio-hang.php
-
-### 13. Sai phương thức ở API sản phẩm -> 405, header Allow: GET
-POST {{goc}}/api/san-pham.php
-Cookie: PHPSESSID={{sid}}
-X-CSRF-Token: {{csrf}}
-
-
-### Biến môi trường kiểm thử (VS Code REST Client)
+### Cau hinh kiem thu REST API LTW06
 @baseUrl = http://127.0.0.1:8000/api/v1
 @token = {{login.response.body.token}}
+@phongId = 1
+@ngayNhan = 2027-01-20
+@ngayTra = 2027-01-23
+@ngayNhanTrung = 2027-01-21
+@ngayTraTrung = 2027-01-24
+@ngayTraQuaHan = 2027-03-01
 
-### 0. Đăng nhập lấy token Sanctum (chạy request này trước)
+### 0. Dang nhap lay token - HTTP 200
 # @name login
 POST {{baseUrl}}/dang-nhap
 Accept: application/json
@@ -88,52 +19,101 @@ Content-Type: application/json
   "password": "MatKhau@123"
 }
 
-### 1. Tìm danh sách phòng trống theo khoảng ngày, số khách và tiện nghi
-GET {{baseUrl}}/phong?ngay_nhan=2026-12-10&ngay_tra=2026-12-13&so_khach=2&khu_vuc=Hội An
+### 1. Tim danh sach phong trong - HTTP 200
+GET {{baseUrl}}/phong?ngay_nhan={{ngayNhan}}&ngay_tra={{ngayTra}}&so_khach=2
 Accept: application/json
 
-### 2. Xem chi tiết phòng và bảng giá từng đêm (DatePeriod)
-GET {{baseUrl}}/phong/1?ngay_nhan=2026-12-23&ngay_tra=2026-12-26
+### 2. Xem chi tiet phong va bao gia - HTTP 200
+GET {{baseUrl}}/phong/{{phongId}}?ngay_nhan={{ngayNhan}}&ngay_tra={{ngayTra}}
 Accept: application/json
 
-### 3. Tạo đơn đặt phòng mới (kiểm tra khóa dòng FOR UPDATE & cọc 30%)
+### 3. Tao don dat phong - HTTP 201
 POST {{baseUrl}}/dat-phong
 Accept: application/json
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "phong_id": 1,
-  "ngay_nhan": "2026-12-15",
-  "ngay_tra": "2026-12-18",
+  "phong_id": {{phongId}},
+  "ngay_nhan": "{{ngayNhan}}",
+  "ngay_tra": "{{ngayTra}}",
   "so_khach": 2,
-  "ma_giam_gia": "DAINGAY10",
-  "phuong_thuc_coc": "vnpay_qr",
-  "ghi_chu": "Nhận phòng lúc 14:30"
+  "ten_khach": "Khach kiem thu API",
+  "sdt_khach": "0901234567",
+  "phuong_thuc_coc": "tai_quay",
+  "ghi_chu": "Kiem thu REST API LTW06"
 }
 
-### 4. Thử đặt phòng trùng khoảng ngày (kỳ vọng trả về HTTP 409 Conflict)
+### 4. Dat phong trung khoang ngay - HTTP 409
 POST {{baseUrl}}/dat-phong
 Accept: application/json
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "phong_id": 1,
-  "ngay_nhan": "2026-12-16",
-  "ngay_tra": "2026-12-19",
-  "so_khach": 2
+  "phong_id": {{phongId}},
+  "ngay_nhan": "{{ngayNhanTrung}}",
+  "ngay_tra": "{{ngayTraTrung}}",
+  "so_khach": 2,
+  "ten_khach": "Khach kiem thu trung phong",
+  "sdt_khach": "0901234567",
+  "phuong_thuc_coc": "tai_quay"
 }
 
-### 5. Kiểm tra ràng buộc vượt quá 30 đêm (kỳ vọng trả về HTTP 422 Unprocessable Entity)
+### 5. Dat phong vuot qua 30 dem - HTTP 422
 POST {{baseUrl}}/dat-phong
 Accept: application/json
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "phong_id": 2,
-  "ngay_nhan": "2026-12-10",
-  "ngay_tra": "2027-01-20",
+  "phong_id": {{phongId}},
+  "ngay_nhan": "{{ngayNhan}}",
+  "ngay_tra": "{{ngayTraQuaHan}}",
+  "so_khach": 2,
+  "ten_khach": "Khach kiem thu ngay",
+  "sdt_khach": "0901234567",
+  "phuong_thuc_coc": "tai_quay"
+}
+
+### 6. Dat phong khong co token - HTTP 401
+POST {{baseUrl}}/dat-phong
+Accept: application/json
+Content-Type: application/json
+
+{
+  "phong_id": {{phongId}},
+  "ngay_nhan": "{{ngayNhan}}",
+  "ngay_tra": "{{ngayTra}}",
+  "so_khach": 2,
+  "ten_khach": "Khach chua dang nhap",
+  "sdt_khach": "0901234567",
+  "phuong_thuc_coc": "tai_quay"
+}
+
+### 7. Thieu thong tin khach hang - HTTP 422
+POST {{baseUrl}}/dat-phong
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "phong_id": {{phongId}},
+  "ngay_nhan": "{{ngayNhan}}",
+  "ngay_tra": "{{ngayTra}}",
   "so_khach": 2
+}
+
+### 8. Xem phong khong ton tai - HTTP 404
+GET {{baseUrl}}/phong/999999?ngay_nhan={{ngayNhan}}&ngay_tra={{ngayTra}}
+Accept: application/json
+
+### 9. Dang nhap sai mat khau - HTTP 401
+POST {{baseUrl}}/dang-nhap
+Accept: application/json
+Content-Type: application/json
+
+{
+  "email": "khach1@homestay.test",
+  "password": "SaiMatKhau123"
 }
