@@ -9,7 +9,7 @@ class StoreBookingRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        return $this->user()?->vai_tro === 'khach_hang';
     }
 
     public function rules(): array
