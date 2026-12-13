@@ -5,7 +5,7 @@
   const badges=[...document.querySelectorAll('[data-notification-count]')];
   if(badges.length){
     let polling=false;
-    async function poll(){if(polling||document.hidden)return;polling=true;try{await Promise.all(badges.map(async badge=>{try{const response=await fetch(badge.dataset.notificationUrl,{headers:{Accept:'application/json'},cache:'no-store'});if(!response.ok)return;const data=await response.json();const count=Number(data.unread)||0;badge.hidden=count===0;badge.textContent=count>99?'99+':String(count);badge.setAttribute('aria-label',count+' yêu cầu có tin mới');}catch(e){}}));}finally{polling=false;}}
+    async function poll(){if(polling||document.hidden)return;polling=true;try{await Promise.all(badges.map(async badge=>{try{const response=await fetch(badge.dataset.notificationUrl,{headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'},cache:'no-store'});if(!response.ok)return;const data=await response.json();const count=Number(data.unread)||0;badge.hidden=count===0;badge.textContent=count>99?'99+':String(count);badge.setAttribute('aria-label',count+' yêu cầu có tin mới');}catch(e){}}));}finally{polling=false;}}
     poll();window.setInterval(poll,30000);document.addEventListener('visibilitychange',poll);
   }
   const widget=document.querySelector('[data-support-widget]');

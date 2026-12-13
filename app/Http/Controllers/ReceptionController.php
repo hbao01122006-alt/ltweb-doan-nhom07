@@ -58,7 +58,7 @@ class ReceptionController extends Controller
 
     public function updateStatus(DatPhong $datPhong, Request $request)
     {
-        $data = $request->validate([
+        $data = $this->validateReception($request, $datPhong, [
             'trang_thai' => 'required|in:da_xac_nhan,da_nhan_phong,da_tra_phong',
             'kenh' => 'nullable|in:tien_mat,vietqr,momo',
             'ma_giao_dich_momo' => ['nullable','string','regex:/^[A-Za-z0-9-]{6,50}$/'],
@@ -66,7 +66,7 @@ class ReceptionController extends Controller
         $next = $data['trang_thai'];
         if (app()->environment('production') && (($data['kenh'] ?? 'tien_mat') === 'vietqr'
             || (($data['kenh'] ?? 'tien_mat') === 'momo' && !\App\Support\MomoQr::manualAllowed()))) {
-            return back()->withErrors(['status' => 'Kênh đối soát thủ công này chưa được phép trên hosting.']);
+            return $this->receptionRedirect($datPhong)->withErrors(['status' => 'Kênh đối soát thủ công này chưa được phép trên hosting.']);
         }
 
         $loi = DB::transaction(function () use ($datPhong, $next, $data) {
@@ -106,21 +106,21 @@ class ReceptionController extends Controller
         });
 
         if ($loi) {
-            return back()->withErrors(['status' => $loi]);
+            return $this->receptionRedirect($datPhong)->withErrors(['status' => $loi]);
         }
-        return back()->with('success', "Đã cập nhật trạng thái đơn {$datPhong->ma_don}.");
+        return $this->receptionRedirect($datPhong)->with('success', "Đã cập nhật trạng thái đơn {$datPhong->ma_don}.");
     }
 
     public function thuTienConLai(DatPhong $datPhong, Request $request)
     {
-        $data = $request->validate([
+        $data = $this->validateReception($request, $datPhong, [
             'kenh' => 'required|in:tien_mat,vietqr,momo',
             'ma_giao_dich_momo' => ['nullable','string','regex:/^[A-Za-z0-9-]{6,50}$/'],
         ]);
         $kenh = $data['kenh'];
         if (app()->environment('production') && ($kenh === 'vietqr'
             || ($kenh === 'momo' && !\App\Support\MomoQr::manualAllowed()))) {
-            return back()->withErrors(['status' => 'Kênh đối soát thủ công này chưa được phép trên hosting.']);
+            return $this->receptionRedirect($datPhong)->withErrors(['status' => 'Kênh đối soát thủ công này chưa được phép trên hosting.']);
         }
 
         $loi = DB::transaction(function () use ($datPhong, $kenh, $data) {
@@ -137,9 +137,23 @@ class ReceptionController extends Controller
         });
 
         if ($loi) {
-            return back()->withErrors(['status' => $loi]);
+            return $this->receptionRedirect($datPhong)->withErrors(['status' => $loi]);
         }
-        return back()->with('success', "Đã ghi nhận phần còn lại của đơn {$datPhong->ma_don}.");
+        return $this->receptionRedirect($datPhong)->with('success', "Đã ghi nhận phần còn lại của đơn {$datPhong->ma_don}.");
+    }
+
+    private function receptionRedirect(DatPhong $datPhong)
+    {
+        return redirect()->route('reception.index', ['tab' => 'tat_ca', 'q' => $datPhong->ma_don], 303);
+    }
+
+    private function validateReception(Request $request, DatPhong $datPhong, array $rules): array
+    {
+        try {
+            return $request->validate($rules);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e->redirectTo(route('reception.index', ['tab' => 'tat_ca', 'q' => $datPhong->ma_don]));
+        }
     }
 
     private function ghiNhanThuTien(DatPhong $don, string $khoan, string $kenh, int $soTien, ?string $maMomo = null): ?string
